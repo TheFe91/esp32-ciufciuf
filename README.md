@@ -10,6 +10,8 @@ WiFi controller for Christmas train with ESP32, motor relay and audio playback v
 - **5V 1-channel Relay Module** - Motor control
 - **MAX98357A I2S amplifier** - Audio playback
 - **8Ω 3W Speaker** - Audio output
+- **RGB LED** - WiFi status indicator (common cathode)
+- **3x 220Ω Resistors** - LED current limiting
 - **Power Supply** - 5V for ESP32 (mini USB power bank or battery holder)
 - **Dupont cables** - Connections
 
@@ -43,6 +45,21 @@ MAX98357A      →    Speaker
 ---------           -------
 Speaker+       →    Speaker+ (red)
 Speaker-       →    Speaker- (black)
+```
+
+### RGB LED - WiFi Status
+```
+RGB LED        →    Resistor    →    ESP32
+-------             --------         -----
+Red pin        →    220Ω        →    GPIO 12
+Green pin      →    220Ω        →    GPIO 13
+Blue pin       →    220Ω        →    GPIO 14
+Common (-)     →                →    GND
+
+LED Status Colors:
+- Blinking Yellow: Connecting to WiFi
+- Solid Green: WiFi connected successfully
+- Solid Red: WiFi connection failed
 ```
 
 ## Configuration

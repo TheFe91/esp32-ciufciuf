@@ -19,6 +19,11 @@ const char *WIFI_PASSWORD = "YOUR_WIFI_PASSWORD";
 #define I2S_LRC 25  // Left/Right Clock (Word Select)
 #define I2S_DOUT 22 // Data Out
 
+// RGB LED pins for WiFi status
+#define LED_RED_PIN 12   // Red LED pin
+#define LED_GREEN_PIN 13 // Green LED pin
+#define LED_BLUE_PIN 14  // Blue LED pin
+
 // ============================================
 // AUDIO SETTINGS
 // ============================================
