@@ -10,6 +10,8 @@ Controller WiFi per trenino natalizio con ESP32, relè motore e riproduzione aud
 - **Modulo Relè 5V 1 canale** - Controllo motore
 - **MAX98357A amplificatore I2S** - Riproduzione audio
 - **Speaker 8Ω 3W** - Uscita audio
+- **LED RGB** - Indicatore stato WiFi (catodo comune)
+- **3x Resistenze 220Ω** - Limitazione corrente LED
 - **Alimentazione** - 5V per ESP32 (power bank mini USB o portabatterie)
 - **Cavi Dupont** - Collegamenti
 
@@ -43,6 +45,21 @@ MAX98357A      →    Speaker
 ---------           -------
 Speaker+       →    Speaker+ (rosso)
 Speaker-       →    Speaker- (nero)
+```
+
+### LED RGB - Stato WiFi
+```
+LED RGB        →    Resistenza  →    ESP32
+-------             ----------       -----
+Pin rosso      →    220Ω        →    GPIO 12
+Pin verde      →    220Ω        →    GPIO 13
+Pin blu        →    220Ω        →    GPIO 14
+Comune (-)     →                →    GND
+
+Colori LED:
+- Giallo lampeggiante: Connessione WiFi in corso
+- Verde fisso: WiFi connesso con successo
+- Rosso fisso: Connessione WiFi fallita
 ```
 
 ## Configurazione

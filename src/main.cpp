@@ -26,6 +26,70 @@ bool audioPlaying = false;
 int currentVolume = DEFAULT_VOLUME;
 
 // ============================================
+// RGB LED MANAGEMENT
+// ============================================
+// PWM properties for LED control
+const int LED_PWM_FREQ = 5000;
+const int LED_PWM_RESOLUTION = 8; // 8-bit resolution (0-255)
+const int LED_RED_CHANNEL = 0;
+const int LED_GREEN_CHANNEL = 1;
+const int LED_BLUE_CHANNEL = 2;
+
+// Initialize RGB LED pins with PWM
+void setupLed()
+{
+    // Configure PWM channels for each color
+    ledcSetup(LED_RED_CHANNEL, LED_PWM_FREQ, LED_PWM_RESOLUTION);
+    ledcSetup(LED_GREEN_CHANNEL, LED_PWM_FREQ, LED_PWM_RESOLUTION);
+    ledcSetup(LED_BLUE_CHANNEL, LED_PWM_FREQ, LED_PWM_RESOLUTION);
+
+    // Attach pins to PWM channels
+    ledcAttachPin(LED_RED_PIN, LED_RED_CHANNEL);
+    ledcAttachPin(LED_GREEN_PIN, LED_GREEN_CHANNEL);
+    ledcAttachPin(LED_BLUE_PIN, LED_BLUE_CHANNEL);
+
+    Serial.println("[LED] RGB LED initialized");
+}
+
+// Set LED color (values 0-255)
+void setLedColor(int red, int green, int blue)
+{
+    ledcWrite(LED_RED_CHANNEL, red);
+    ledcWrite(LED_GREEN_CHANNEL, green);
+    ledcWrite(LED_BLUE_CHANNEL, blue);
+}
+
+// Turn off LED
+void ledOff()
+{
+    setLedColor(0, 0, 0);
+}
+
+// Set LED to green (WiFi connected)
+void ledConnected()
+{
+    setLedColor(0, 255, 0);
+    Serial.println("[LED] Green - WiFi connected");
+}
+
+// Set LED to red (WiFi connection failed)
+void ledFailed()
+{
+    setLedColor(255, 0, 0);
+    Serial.println("[LED] Red - WiFi connection failed");
+}
+
+// Blink LED yellow (WiFi connecting)
+void ledBlink()
+{
+    // Yellow color (mix of red and green)
+    setLedColor(255, 255, 0);
+    delay(250);
+    ledOff();
+    delay(250);
+}
+
+// ============================================
 // MOTOR MANAGEMENT
 // ============================================
 void motorStart()
@@ -484,6 +548,10 @@ void setup()
     Serial.println("  ESP32 CiufCiuf - Christmas Train");
     Serial.println("========================================");
 
+    // Initialize RGB LED
+    setupLed();
+    ledOff();
+
     // Configure relay pin
     pinMode(RELAY_PIN, OUTPUT);
     digitalWrite(RELAY_PIN, LOW); // Motor off at startup
@@ -524,13 +592,14 @@ void setup()
     int attempts = 0;
     while (WiFi.status() != WL_CONNECTED && attempts < 20)
     {
-        delay(500);
+        ledBlink(); // Blink yellow LED while connecting
         Serial.print(".");
         attempts++;
     }
 
     if (WiFi.status() == WL_CONNECTED)
     {
+        ledConnected(); // Set LED to green
         Serial.println();
         Serial.println("[WIFI] Connected!");
         Serial.print("[WIFI] IP Address: ");
@@ -544,6 +613,7 @@ void setup()
     }
     else
     {
+        ledFailed(); // Set LED to red
         Serial.println();
         Serial.println("[WIFI] Connection failed!");
         Serial.println("[WIFI] Please check credentials in config.h");
