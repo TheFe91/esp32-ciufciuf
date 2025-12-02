@@ -11,6 +11,7 @@
 #include <Arduino.h>
 #include <WiFi.h>
 #include <ESPAsyncWebServer.h>
+#include <ESPmDNS.h>
 #include <SPIFFS.h>
 #include "AudioFileSourceSPIFFS.h"
 #include "AudioGeneratorMP3.h"
@@ -68,14 +69,14 @@ void ledOff()
 // Set LED to green (WiFi connected)
 void ledConnected()
 {
-    setLedColor(0, 255, 0);
+    setLedColor(0, 128, 0); // Reduced brightness from 255 to 50
     Serial.println("[LED] Green - WiFi connected");
 }
 
 // Set LED to red (WiFi connection failed)
 void ledFailed()
 {
-    setLedColor(255, 0, 0);
+    setLedColor(128, 0, 0); // Reduced brightness from 255 to 50
     Serial.println("[LED] Red - WiFi connection failed");
 }
 
@@ -83,7 +84,7 @@ void ledFailed()
 void ledBlink()
 {
     // Yellow color (mix of red and green)
-    setLedColor(255, 255, 0);
+    setLedColor(255, 60, 0); // Adjusted for warmer yellow
     delay(250);
     ledOff();
     delay(250);
@@ -604,10 +605,24 @@ void setup()
         Serial.println("[WIFI] Connected!");
         Serial.print("[WIFI] IP Address: ");
         Serial.println(WiFi.localIP());
+
+        // Start mDNS service
+        if (MDNS.begin("ciufciuf"))
+        {
+            Serial.println("[mDNS] Responder started");
+            Serial.println("[mDNS] Hostname: ciufciuf.local");
+            MDNS.addService("http", "tcp", 80);
+        }
+        else
+        {
+            Serial.println("[mDNS] Error starting mDNS responder!");
+        }
+
         Serial.println();
         Serial.println("========================================");
         Serial.println("  Open your browser and go to:");
-        Serial.print("  http://");
+        Serial.println("  http://ciufciuf.local");
+        Serial.print("  or http://");
         Serial.println(WiFi.localIP());
         Serial.println("========================================");
     }
